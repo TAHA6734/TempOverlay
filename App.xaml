@@ -1,9 +1,7 @@
-﻿<Application x:Class="TempOverlay.App"
+﻿<!-- StartupUri yok: pencereyi App.xaml.cs açıyor, çünkü harici monitör yoksa hiç göstermemek istiyoruz. -->
+<Application x:Class="TempOverlay.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:TempOverlay"
-             StartupUri="MainWindow.xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
-         
     </Application.Resources>
 </Application>

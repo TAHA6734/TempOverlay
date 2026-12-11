@@ -1,6 +1,6 @@
 # TempOverlay
 
-CPU ve GPU sıcaklığını ikinci monitörün sağ üst köşesinde küçük, yarı saydam bir kutuda gösteren hafif bir Windows uygulaması. İkinci monitör yoksa ana ekranda gösterir; değerler 2 saniyede bir güncellenir.
+CPU ve GPU sıcaklığını harici (ikinci) monitörün sağ üst köşesinde küçük, yarı saydam bir şeritte gösteren hafif bir Windows uygulaması. Değerler 2 saniyede bir güncellenir.
 
 ## Ekran görüntüsü
 
@@ -9,8 +9,9 @@ _Yakında eklenecek._
 
 ## Özellikler
 
-- `CPU: 55°C` / `GPU: 48°C` şeklinde iki satır; okunamazsa `--°C`
-- Renk: 70°C altı beyaz, 70–84°C turuncu, 85°C ve üstü kırmızı
+- Tek satır: `CPU 55°C | GPU 48°C`; okunamazsa `--°C` (gri)
+- Renk: 40°C altı mavi (soğuk), 40–69°C yeşil (ideal), 70–84°C turuncu, 85°C ve üstü kırmızı
+- Sadece harici monitörde görünür (laptop ekranında değil). Harici monitör yoksa gizli bekler, takılınca kendiliğinden çıkar.
 - Görev çubuğunda görünmez; sağ tık menüsünde **Her zaman üstte** (aç/kapa) ve **Çıkış**
 
 ## Gereksinimler
