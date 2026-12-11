@@ -26,11 +26,15 @@
         </ContextMenu>
     </Window.ContextMenu>
 
-    <!-- Yarı saydam siyah kutu: #AA000000 = %67 opak siyah -->
-    <Border Background="#AA000000" CornerRadius="6" Padding="10,6">
-        <StackPanel>
-            <TextBlock x:Name="CpuText" Text="CPU: --°C" Foreground="White" FontSize="16" FontWeight="SemiBold" />
-            <TextBlock x:Name="GpuText" Text="GPU: --°C" Foreground="White" FontSize="16" FontWeight="SemiBold" />
-        </StackPanel>
+    <!-- Yarı saydam koyu lacivert şerit: #CC = %80 opak. Renkli değerler koyu zeminde daha iyi okunur. -->
+    <Border Background="#CC1E2A3A" CornerRadius="4" Padding="10,4">
+        <!-- Tek satır: "CPU 55°C | GPU 48°C". Run = aynı satırdaki ayrı biçimlendirilebilen yazı parçası. -->
+        <TextBlock FontFamily="Segoe UI" FontSize="14" Foreground="#E6FFFFFF">
+            <Run Text="CPU " />
+            <Run x:Name="CpuValue" Text="--°C" FontWeight="Bold" />
+            <Run Text="  |  " Foreground="#66FFFFFF" />
+            <Run Text="GPU " />
+            <Run x:Name="GpuValue" Text="--°C" FontWeight="Bold" />
+        </TextBlock>
     </Border>
 </Window>

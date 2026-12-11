@@ -1,11 +1,12 @@
 ﻿using System;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using TempOverlay.Services;
 // WinForms'tan sadece Screen'i alıyoruz; tüm isim alanını açarsak WPF ile isim çakışır.
 using Screen = System.Windows.Forms.Screen;
@@ -16,6 +17,13 @@ public partial class MainWindow : Window
 {
     // Kenarlardan bırakılacak boşluk (WPF birimiyle; DPI'a göre piksele çevrilir).
     private const double EdgeMargin = 20;
+
+    // Sıcaklık renkleri: soğuk mavi, ideal yeşil, ılık turuncu, sıcak kırmızı, okunamadı gri.
+    private static readonly Brush ColdBrush = new SolidColorBrush(Color.FromRgb(0x4F, 0xC3, 0xF7));
+    private static readonly Brush IdealBrush = new SolidColorBrush(Color.FromRgb(0x66, 0xDD, 0x6E));
+    private static readonly Brush WarmBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xA7, 0x26));
+    private static readonly Brush HotBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0x53, 0x50));
+    private static readonly Brush UnknownBrush = Brushes.Gray;
 
     private readonly SensorService _sensors = new();
 
@@ -29,45 +37,75 @@ public partial class MainWindow : Window
         _timer.Tick += (_, _) => UpdateTemperatures();
         _timer.Start();
 
+        // Monitör takılıp çıkarılınca veya ekran ayarı değişince göster/gizle kararını yeniden ver.
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+
         // İlk değeri 2 saniye beklemeden hemen göster.
         UpdateTemperatures();
     }
 
-    // Sensörleri okuyup iki satırı günceller.
+    // Harici monitör varsa pencereyi orada göster, yoksa gizle. App.xaml.cs açılışta bunu çağırır.
+    public void ShowOnExternalScreen()
+    {
+        Screen? screen = ScreenFinder.FindExternalScreen();
+        if (screen is null)
+        {
+            Hide();
+            return;
+        }
+
+        // Show() ilk kez çağrıldığında pencere boyutlanır, SizeChanged tetiklenir ve konum oradan ayarlanır.
+        if (!IsVisible)
+        {
+            Show();
+        }
+        PlaceTopRight(screen);
+    }
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        // Bu olay arayüz dışındaki bir iş parçacığından gelebilir; pencereye dokunmadan önce UI'a geç.
+        Dispatcher.InvokeAsync(ShowOnExternalScreen);
+    }
+
+    // Sensörleri okuyup iki değeri günceller.
     private void UpdateTemperatures()
     {
         (float? cpu, float? gpu) = _sensors.Read();
-        ShowTemperature(CpuText, "CPU", cpu);
-        ShowTemperature(GpuText, "GPU", gpu);
+        ShowTemperature(CpuValue, cpu);
+        ShowTemperature(GpuValue, gpu);
     }
 
-    // Tek bir satırın yazısını ve rengini ayarlar.
-    private static void ShowTemperature(TextBlock text, string label, float? value)
+    // Tek bir değerin yazısını ve rengini ayarlar.
+    private static void ShowTemperature(Run run, float? value)
     {
         // Değer yoksa "--", varsa küsuratsız sayı (":0" yuvarlar).
-        text.Text = value is null ? $"{label}: --°C" : $"{label}: {value:0}°C";
-        text.Foreground = ColorFor(value);
+        run.Text = value is null ? "--°C" : $"{value:0}°C";
+        run.Foreground = ColorFor(value);
     }
 
-    // 70 altı beyaz, 70–84 turuncu, 85 ve üstü kırmızı.
+    // 40 altı mavi (soğuk), 40–69 yeşil (ideal), 70–84 turuncu (ılık), 85 ve üstü kırmızı (sıcak).
     private static Brush ColorFor(float? value)
     {
-        if (value >= 85) return Brushes.Red;
-        if (value >= 70) return Brushes.Orange;
-        return Brushes.White; // null (okunamadı) da buraya düşer
+        if (value is null) return UnknownBrush;
+        if (value >= 85) return HotBrush;
+        if (value >= 70) return WarmBrush;
+        if (value >= 40) return IdealBrush;
+        return ColdBrush;
     }
 
     // Pencere boyutu her değiştiğinde (ilk açılış, yazı uzaması, DPI değişimi) sağ üst köşeye yeniden yerleş.
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        PlaceTopRight();
+        Screen? screen = ScreenFinder.FindExternalScreen();
+        if (screen is not null)
+        {
+            PlaceTopRight(screen);
+        }
     }
 
-    private void PlaceTopRight()
+    private void PlaceTopRight(Screen screen)
     {
-        // Ana (Primary) olmayan ilk ekran = ikinci monitör. Yoksa ana ekrana düş.
-        Screen screen = Screen.AllScreens.FirstOrDefault(s => !s.Primary) ?? Screen.PrimaryScreen!;
-
         // WorkingArea: görev çubuğu hariç alan, gerçek ekran pikseli cinsinden.
         System.Drawing.Rectangle area = screen.WorkingArea;
 
@@ -97,10 +135,11 @@ public partial class MainWindow : Window
         Close();
     }
 
-    // Pencere kapanınca zamanlayıcıyı durdur ve sensör servisini (Computer nesnesini) kapat.
+    // Pencere kapanınca zamanlayıcıyı durdur, olay aboneliğini bırak ve sensör servisini (Computer nesnesini) kapat.
     protected override void OnClosed(EventArgs e)
     {
         _timer.Stop();
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         _sensors.Dispose();
         base.OnClosed(e);
     }
