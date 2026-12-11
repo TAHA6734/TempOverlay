@@ -10,7 +10,12 @@ _Yakında eklenecek._
 ## Özellikler
 
 - Tek satır: `CPU 55°C | GPU 48°C`; okunamazsa `--°C` (gri)
-- Renk: 40°C altı mavi (soğuk), 40–69°C yeşil (ideal), 70–84°C turuncu, 85°C ve üstü kırmızı
+- Renkler (eşikler MSI GL66 Pulse'a göre, `MainWindow.xaml.cs` içinden değiştirilebilir):
+
+  | | Mavi (soğuk) | Yeşil (ideal) | Turuncu (dikkat) | Kırmızı (sıcak) |
+  |---|---|---|---|---|
+  | CPU | 50°C altı | 50–79°C | 80–94°C | 95°C+ |
+  | GPU | 45°C altı | 45–74°C | 75–84°C | 85°C+ |
 - Sadece harici monitörde görünür (laptop ekranında değil). Harici monitör yoksa gizli bekler, takılınca kendiliğinden çıkar.
 - Görev çubuğunda görünmez; sağ tık menüsünde **Her zaman üstte** (aç/kapa) ve **Çıkış**
 

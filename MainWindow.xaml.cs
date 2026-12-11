@@ -75,25 +75,28 @@ public partial class MainWindow : Window
     private void UpdateTemperatures()
     {
         (float? cpu, float? gpu) = _sensors.Read();
-        ShowTemperature(CpuValue, cpu);
-        ShowTemperature(GpuValue, gpu);
+        // Eşikler MSI GL66 Pulse'a göre: Intel H serisi CPU 100°C'de, RTX 30 laptop GPU ~87°C'de yavaşlar.
+        // CPU: 50 altı mavi, 50–79 yeşil, 80–94 turuncu, 95+ kırmızı.
+        ShowTemperature(CpuValue, cpu, idealFrom: 50, warmFrom: 80, hotFrom: 95);
+        // GPU: 45 altı mavi, 45–74 yeşil, 75–84 turuncu, 85+ kırmızı.
+        ShowTemperature(GpuValue, gpu, idealFrom: 45, warmFrom: 75, hotFrom: 85);
     }
 
     // Tek bir değerin yazısını ve rengini ayarlar.
-    private static void ShowTemperature(Run run, float? value)
+    private static void ShowTemperature(Run run, float? value, int idealFrom, int warmFrom, int hotFrom)
     {
         // Değer yoksa "--", varsa küsuratsız sayı (":0" yuvarlar).
         run.Text = value is null ? "--°C" : $"{value:0}°C";
-        run.Foreground = ColorFor(value);
+        run.Foreground = ColorFor(value, idealFrom, warmFrom, hotFrom);
     }
 
-    // 40 altı mavi (soğuk), 40–69 yeşil (ideal), 70–84 turuncu (ılık), 85 ve üstü kırmızı (sıcak).
-    private static Brush ColorFor(float? value)
+    // Değeri eşiklerle karşılaştırıp rengi seçer: soğuk mavi, ideal yeşil, ılık turuncu, sıcak kırmızı.
+    private static Brush ColorFor(float? value, int idealFrom, int warmFrom, int hotFrom)
     {
         if (value is null) return UnknownBrush;
-        if (value >= 85) return HotBrush;
-        if (value >= 70) return WarmBrush;
-        if (value >= 40) return IdealBrush;
+        if (value >= hotFrom) return HotBrush;
+        if (value >= warmFrom) return WarmBrush;
+        if (value >= idealFrom) return IdealBrush;
         return ColdBrush;
     }
 
