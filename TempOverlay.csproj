@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- WinExe: konsol penceresi açmayan Windows uygulaması -->
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 8, sadece Windows'ta çalışır -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <!-- Kapalı: WPF ve WinForms aynı isimde sınıflar içeriyor (ör. Application), using'leri elle yazıyoruz -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Arayüz için WPF -->
+    <UseWPF>true</UseWPF>
+    <!-- Sadece Screen sınıfı (monitör listesi) için WinForms -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Yönetici izni ve DPI ayarları bu dosyada -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- CPU/GPU sensörlerini okuyan kütüphane -->
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+
+</Project>
