@@ -18,6 +18,9 @@ public partial class MainWindow : Window
     // Kenarlardan bırakılacak boşluk (WPF birimiyle; DPI'a göre piksele çevrilir).
     private const double EdgeMargin = 20;
 
+    // Üstten boşluk daha büyük: sağ üstteki FPS/GPU/CPU göstergesiyle üst üste binmesin, onun altında dursun.
+    private const double TopMargin = 50;
+
     // Sıcaklık renkleri: soğuk mavi, ideal yeşil, ılık turuncu, sıcak kırmızı, okunamadı gri.
     private static readonly Brush ColdBrush = new SolidColorBrush(Color.FromRgb(0x4F, 0xC3, 0xF7));
     private static readonly Brush IdealBrush = new SolidColorBrush(Color.FromRgb(0x66, 0xDD, 0x6E));
@@ -116,7 +119,7 @@ public partial class MainWindow : Window
         int margin = (int)Math.Round(EdgeMargin * dpi.DpiScaleX);
 
         int x = area.Right - width - margin; // sağa yaslı: sağ kenardan genişlik + boşluk kadar içeride
-        int y = area.Top + margin;
+        int y = area.Top + (int)Math.Round(TopMargin * dpi.DpiScaleY);
 
         // Konumu doğrudan piksel cinsinden veriyoruz; farklı ölçekli iki monitörde Left/Top'tan daha güvenilir.
         IntPtr handle = new WindowInteropHelper(this).Handle;
